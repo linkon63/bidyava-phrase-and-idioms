@@ -127,6 +127,7 @@ cd apps/mobile && npx expo export   # or build with EAS
 
 ## More docs
 
+- [docs/DEPLOY.md](docs/DEPLOY.md): deploying the web app and API to a server
 - [docs/PLAN.md](docs/PLAN.md): product plan, API list, core logic
 - [docs/AGENTS.md](docs/AGENTS.md): who owns which folder, conventions, current status
 - [docs/VOICE.md](docs/VOICE.md): Bangla message voices

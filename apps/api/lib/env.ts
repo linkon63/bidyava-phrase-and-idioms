@@ -8,7 +8,7 @@ export const env = {
   redisRestUrl: process.env.REDIS_REST_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "",
   redisRestToken: process.env.REDIS_REST_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
   resendKey: process.env.RESEND_API_KEY ?? "",
-  emailFrom: process.env.EMAIL_FROM ?? "Phrase & Idioms <no-reply@phraseidioms.app>",
+  emailFrom: process.env.EMAIL_FROM ?? "Bidyava <no-reply@phraseidioms.app>",
   r2Bucket: process.env.R2_BUCKET ?? "",
   r2PublicUrl: process.env.R2_PUBLIC_URL ?? "",
   expoAccessToken: process.env.EXPO_ACCESS_TOKEN ?? "",

@@ -75,7 +75,7 @@ export function Seal({ size = 180, ribbons = true }: { size?: number; ribbons?: 
       <circle cx="100" cy="100" r="72" fill="none" stroke="#9C7219" strokeWidth="1.2" opacity=".6" />
       <circle cx="100" cy="100" r="68" fill={`url(#${g})`} stroke="#FFF3C4" strokeWidth="1.5" />
       <text fontFamily="Avenir Next,Helvetica,sans-serif" fontSize="10.5" fontWeight="700" letterSpacing="2.6" fill="#7A5712">
-        <textPath href={`#${p}`} startOffset="0">VERIFIED · PHRASE &amp; IDIOMS · VERIFIED · PHRASE &amp; IDIOMS ·</textPath>
+        <textPath href={`#${p}`} startOffset="0">VERIFIED · BIDYAVA IDIOMS · VERIFIED · BIDYAVA IDIOMS ·</textPath>
       </text>
       <circle cx="100" cy="100" r="44" fill="#0B6B57" />
       <circle cx="100" cy="100" r="44" fill="none" stroke="#F3D98B" strokeWidth="2" />

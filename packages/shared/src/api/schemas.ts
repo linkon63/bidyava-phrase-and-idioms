@@ -942,7 +942,7 @@ export const VerifyResponse = z.discriminatedUnion("state", [
       og: z.object({ title: z.string(), description: z.string(), badge: z.string() }),
       /** (+) English category names of the mission's items ("Body & health", …) */
       coveredTopics: z.array(z.string()),
-      /** (+) when the holder joined Phrase & Idioms */
+      /** (+) when the holder joined Bidyava: Phrases and Idioms */
       memberSince: Iso,
     }),
   }),

@@ -62,7 +62,7 @@ function Body({ c }: { c: CertificateResponse }) {
               {c.missionTitle}
             </Txt>
             <Txt size={13.5} color={C.ink2}>
-              Phrase &amp; Idioms · Issued {issued}
+              Bidyava: Phrases and Idioms · Issued {issued}
             </Txt>
             <Txt size={13} color={C.ink3}>
               Credential ID {c.code}

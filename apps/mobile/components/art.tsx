@@ -323,7 +323,7 @@ export function Trophy({ size = 120 }: { size?: number }) {
 }
 
 export function Gauge({ level = "MEDIUM", size = 150 }: { level?: LevelKey; size?: number }) {
-  const ang = { EASY: -60, MEDIUM: 0, HARD: 60 }[level];
+  const ang = { EASY: -60, MEDIUM: 0, HARD: 60, AUTO: 0 }[level];
   const reduce = useReducedMotion();
   const r = useSharedValue(reduce ? ang : -90);
   useEffect(() => {

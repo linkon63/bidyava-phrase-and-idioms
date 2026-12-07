@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: { absolute: og.title },
         description: og.description,
         alternates: { canonical: `/v/${id}` },
-        openGraph: { type: "website", siteName: "Phrase & Idioms", title: og.title, description: og.description, url: `/v/${id}`, locale: "en_US" },
+        openGraph: { type: "website", siteName: "Bidyava: Phrases and Idioms", title: og.title, description: og.description, url: `/v/${id}`, locale: "en_US" },
         twitter: { card: "summary_large_image", title: og.title, description: og.description },
       };
     }

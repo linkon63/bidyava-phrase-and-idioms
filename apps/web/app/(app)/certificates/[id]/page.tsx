@@ -39,10 +39,10 @@ function Shared({ c, share }: { c: CertificateResponse; share: ReturnType<typeof
           </div>
         </div>
         <div translate="no" style={{ borderRadius: 12, background: "var(--surface-2)", padding: "10px 12px", display: "flex", gap: 10, alignItems: "center" }}>
-          <div style={{ width: 36, height: 36, borderRadius: 8, background: "var(--g-brand)", display: "grid", placeItems: "center", flexShrink: 0 }}><LogoMark size={26} bg="#fff" fg="#0B6B57" /></div>
+          <div style={{ width: 36, height: 36, borderRadius: 8, background: "var(--g-brand)", display: "grid", placeItems: "center", flexShrink: 0 }}><LogoMark size={26} /></div>
           <div style={{ minWidth: 0 }}>
             <div className="clamp1" style={{ fontSize: 14, fontWeight: 700 }}>{c.missionTitle}</div>
-            <div style={{ fontSize: 12, color: "var(--ink-2)" }}>Phrase &amp; Idioms · Issued {issued}</div>
+            <div style={{ fontSize: 12, color: "var(--ink-2)" }}>Bidyava: Phrases and Idioms · Issued {issued}</div>
             <div style={{ fontSize: 12, color: "var(--ink-3)" }}>Credential ID {c.code}</div>
           </div>
         </div>

@@ -5,7 +5,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Children, createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import {
+import { Image,
   ActivityIndicator,
   Animated as RNAnimated,
   Modal,
@@ -927,16 +927,11 @@ export function Sheet({ visible, onClose, children, gap = 14 }: { visible: boole
 // Brand bits
 // ---------------------------------------------------------------------------------------------
 
-/** rounded square with a Georgia “ and an orange dot */
-export function LogoMark({ size = 64, bg = "#fff", fg = C.brand }: { size?: number; bg?: string; fg?: string }) {
+/** the Bidyava logo on a rounded white square */
+export function LogoMark({ size = 64 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
-      <Svg width={size} height={size} viewBox="0 0 100 100">
-        <SvgText x="50" y="100" fontSize="78" fontWeight="700" fontFamily="Georgia, serif" fill={fg} textAnchor="middle">
-          “
-        </SvgText>
-        <Circle cx="74" cy="26" r="8" fill={C.accent} />
-      </Svg>
+    <View style={{ width: size, height: size, borderRadius: size * 0.26, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+      <Image source={require("../assets/images/logo-mark.png")} style={{ width: size * 0.8, height: size * 0.8 }} resizeMode="contain" accessibilityLabel="Bidyava logo" />
     </View>
   );
 }

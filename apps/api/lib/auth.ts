@@ -81,7 +81,7 @@ export const auth = betterAuth({
       console.log(`[auth] password reset link for ${user.email}: ${url}`);
       await sendEmail(
         user.email,
-        "Reset your Phrase & Idioms password",
+        "Reset your Bidyava: Phrases and Idioms password",
         `Hi ${user.name ?? ""},\n\nOpen this link to choose a new password (valid for 1 hour):\n${url}\n\nIf you didn't ask for this, ignore this email.`,
       );
     },

@@ -5,7 +5,7 @@
  */
 import qrcode from "qrcode-generator";
 import { memo, useMemo } from "react";
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Polygon, Rect, Stop, Text as T, TextPath, TSpan } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, G, Image as SvgImage, LinearGradient, Path, Polygon, Rect, Stop, Text as T, TextPath, TSpan } from "react-native-svg";
 import { BN_FAMILY, isBn, SCRIPT, SERIF } from "../lib/fonts";
 import type { CertificateResponse } from "../lib/api/types";
 
@@ -149,7 +149,7 @@ export function SealMark({ id, transform, ribbons = true }: { id: string; transf
       <Circle cx="100" cy="100" r="68" fill={`url(#${id}g)`} stroke="#FFF3C4" strokeWidth={1.5} />
       <T fontFamily={SANS7} fontSize={10.5} letterSpacing={2.6} fill="#7A5712">
         <TextPath href={`#${id}p`} startOffset="0">
-          VERIFIED · PHRASE &amp; IDIOMS · VERIFIED · PHRASE &amp; IDIOMS ·
+          VERIFIED · BIDYAVA IDIOMS · VERIFIED · BIDYAVA IDIOMS ·
         </TextPath>
       </T>
       <Circle cx="100" cy="100" r="44" fill="#0B6B57" />
@@ -162,15 +162,12 @@ export function SealMark({ id, transform, ribbons = true }: { id: string; transf
   );
 }
 
-/** the app's “ mark on a rounded white square */
+/** the Bidyava logo on a rounded white square */
 function Logo({ x, y, size }: { x: number; y: number; size: number }) {
   return (
     <G transform={`translate(${x} ${y})`}>
-      <Rect width={size} height={size} rx={size * 0.3} fill="#fff" />
-      <T x={size / 2} y={size * 1.0} fontSize={size * 0.78} fontWeight="700" fontFamily="Georgia, serif" fill="#0B8A6F" textAnchor="middle">
-        “
-      </T>
-      <Circle cx={size * 0.74} cy={size * 0.26} r={Math.max(2.5, size * 0.08)} fill="#FF9500" />
+      <Rect width={size} height={size} rx={size * 0.26} fill="#fff" />
+      <SvgImage x={size * 0.1} y={size * 0.1} width={size * 0.8} height={size * 0.8} href={require("../assets/images/logo-mark.png")} />
     </G>
   );
 }
@@ -232,7 +229,7 @@ function CertBody({ c, id }: { c: CertData; id: string }) {
       <Rect width={330} height={480} fill={`url(#${id}glow)`} />
       <Logo x={133} y={64} size={64} />
       <T x={165} y={156} textAnchor="middle" fontFamily={SANS7} fontSize={15} letterSpacing={5.1} fill={`url(#${id}gold)`}>
-        PHRASE &amp; IDIOMS
+        BIDYAVA IDIOMS
       </T>
       <SealMark id={`${id}seal`} transform="translate(65 256)" />
       <Rect x={103} y={590} width={124} height={124} rx={16} fill="#fff" stroke="rgba(243,217,139,.6)" strokeWidth={3} />
@@ -286,7 +283,7 @@ function CertBody({ c, id }: { c: CertData; id: string }) {
       </G>
       <Rect x={x0} y={715} width={175} height={1} fill="#C7C7CC" />
       <T x={x0} y={736} fontFamily={SANS6} fontSize={12.5} fill="#48484A">
-        Phrase &amp; Idioms Learning Team
+        Bidyava: Phrases and Idioms Learning Team
       </T>
       <T x={615} y={703} fontFamily={SERIF} fontSize={17} fill="#0B3D33">
         {certDate(c.issuedAt)}
@@ -349,7 +346,7 @@ export function SocialCard({ data: raw, width, id = "og" }: { data: CertData; wi
       <SealMark id={`${id}s`} transform="translate(1040 398) scale(.6)" />
       <Logo x={64} y={56} size={48} />
       <T x={128} y={88} fontFamily={SANS7} fontSize={17} letterSpacing={5} fill={`url(#${id}gold)`}>
-        PHRASE &amp; IDIOMS
+        BIDYAVA IDIOMS
       </T>
       <Rect x={64} y={150} width={first.length * 11 + 250} height={44} rx={22} fill="rgba(255,255,255,.14)" />
       <T x={86} y={179} fontFamily={SANS6} fontSize={19} fill="#fff">

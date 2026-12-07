@@ -26,7 +26,7 @@ export default function Result({ params }: { params: Promise<{ id: string }> }) 
       <div className="title">{t("Result", "ফলাফল")}</div>
       <button type="button" className="iconbtn" aria-label={t("Share", "শেয়ার")} onClick={async () => {
         if (!a?.result) return;
-        const text = `I scored ${a.result.percentage}% on “${a.exam.titleEn}” on Phrase & Idioms.`;
+        const text = `I scored ${a.result.percentage}% on “${a.exam.titleEn}” on Bidyava: Phrases and Idioms.`;
         const url = `${location.origin}/exams/${a.exam.slug}`;
         try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast({ title: t("Copied", "কপি হয়েছে") }); } } catch { /* cancelled */ }
       }}><Icon name="share" size={18} /></button>

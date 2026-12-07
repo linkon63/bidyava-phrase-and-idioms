@@ -46,7 +46,7 @@ describe("share captions", () => {
   it("og text", () => {
     expect(ogText(base)).toEqual({
       title: "Rahim Uddin completed the 7-Day English Starter",
-      description: "35 English idioms in 7 days · 92% on the final exam · Verified certificate from Phrase & Idioms",
+      description: "35 English idioms in 7 days · 92% on the final exam · Verified certificate from Bidyava: Phrases and Idioms",
       badge: "🎉 Rahim earned a new certificate",
     });
   });
@@ -75,8 +75,8 @@ describe("share links", () => {
     const add = new URL(links.linkedinAddToProfile);
     expect(add.searchParams.get("startTask")).toBe("CERTIFICATION_NAME");
     expect(add.searchParams.get("name")).toBe(base.mission);
-    expect(add.searchParams.get("organizationName")).toBe("Phrase & Idioms");
-    expect(links.linkedinAddToProfile).toContain("organizationName=Phrase%20%26%20Idioms");
+    expect(add.searchParams.get("organizationName")).toBe("Bidyava: Phrases and Idioms");
+    expect(links.linkedinAddToProfile).toContain("organizationName=Bidyava%3A%20Phrases%20and%20Idioms");
     expect(add.searchParams.get("issueYear")).toBe("2026");
     expect(add.searchParams.get("issueMonth")).toBe("12");
     expect(add.searchParams.get("certUrl")).toBe(links.url);

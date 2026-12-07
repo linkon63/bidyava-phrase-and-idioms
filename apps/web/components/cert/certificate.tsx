@@ -58,7 +58,7 @@ export function CertBody({ c }: { c: CertView }) {
           <div style={{ flex: 1 }}>
             <div style={{ marginBottom: -6 }}><Signature w={190} /></div>
             <div style={{ height: 1, background: "#C7C7CC" }} />
-            <div style={{ marginTop: 8, font: `600 12.5px/1.3 ${SANS}`, color: "#1C1C1E" }}>Phrase &amp; Idioms Learning Team</div>
+            <div style={{ marginTop: 8, font: `600 12.5px/1.3 ${SANS}`, color: "#1C1C1E" }}>Bidyava: Phrases and Idioms Learning Team</div>
           </div>
           <div style={{ flex: 0.8 }}>
             <div style={{ font: `500 17px/1 ${SERIF}`, color: "#1C1C1E", paddingBottom: 10 }}>{c.date}</div>
@@ -77,8 +77,8 @@ export function CertBody({ c }: { c: CertView }) {
         <Guilloche w={330} h={794} color="#F3D98B" opacity={0.22} cx={165} cy={360} R={250} />
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.14),transparent 60%)" }} />
         <div style={{ position: "relative", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "64px 0 56px" }}>
-          <LogoMark size={64} bg="#fff" fg="#0B6B57" />
-          <div style={{ marginTop: 16, font: `700 15px/1 ${SANS}`, letterSpacing: ".34em", ...goldText }}>PHRASE &amp; IDIOMS</div>
+          <LogoMark size={64} />
+          <div style={{ marginTop: 16, font: `700 15px/1 ${SANS}`, letterSpacing: ".34em", ...goldText }}>BIDYAVA IDIOMS</div>
           <div style={{ flex: 1, display: "grid", placeItems: "center" }}><Seal size={200} /></div>
           <div style={{ background: "#fff", borderRadius: 16, padding: 10, boxShadow: "0 0 0 3px rgba(243,217,139,.6)" }}><Qr text={`https://${c.url}`} size={104} /></div>
           <div style={{ marginTop: 12, font: `600 12px/1 ${SANS}`, letterSpacing: ".18em", color: "#F3D98B" }}>SCAN TO VERIFY</div>
@@ -132,8 +132,8 @@ export function SocialCard({ c }: { c: CertView }) {
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(70% 90% at 0% 0%,rgba(255,255,255,.12),transparent 60%)" }} />
       <div style={{ position: "absolute", left: 64, top: 58, width: 560, display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <LogoMark size={48} bg="#fff" fg="#0B6B57" />
-          <span style={{ font: `700 15px/1 ${SANS}`, letterSpacing: ".3em", ...goldText }}>PHRASE &amp; IDIOMS</span>
+          <LogoMark size={48} />
+          <span style={{ font: `700 15px/1 ${SANS}`, letterSpacing: ".3em", ...goldText }}>BIDYAVA IDIOMS</span>
         </div>
         <div style={{ marginTop: 40, display: "inline-flex", alignSelf: "flex-start", alignItems: "center", gap: 10, padding: "10px 18px", borderRadius: 99, background: "rgba(255,255,255,.12)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)", font: `600 20px/1 ${SANS}` }}>
           <span aria-hidden>🎉</span> {first} earned a new certificate

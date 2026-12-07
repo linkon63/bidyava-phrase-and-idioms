@@ -15,7 +15,10 @@ export function SplashView() {
           <LogoMark size={104} />
         </View>
         <Txt size={34} w="700" color="#fff" style={{ marginTop: 18, letterSpacing: -0.8 }}>
-          Phrase &amp; Idioms
+          Bidyava
+        </Txt>
+        <Txt size={20} w="600" color="#fff">
+          Phrases and Idioms
         </Txt>
         <Txt size={17} color="rgba(255,255,255,.85)">
           {t("Idioms & bagdhara — a little every day", "ইডিয়ম ও বাগধারা — প্রতিদিন একটু করে")}

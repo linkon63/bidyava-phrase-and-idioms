@@ -34,7 +34,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="admin" lang="en">
       <nav className="side" aria-label="Admin">
-        <div className="brandrow"><LogoMark size={32} /><span>Phrase &amp; Idioms</span><span className="tag" style={{ marginLeft: "auto", fontSize: 10, background: "var(--brand-50)", color: "var(--brand-700)" }}>ADMIN</span></div>
+        <div className="brandrow"><LogoMark size={32} /><span>Bidyava<small style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--ink-2)" }}>Phrases and Idioms</small></span><span className="tag" style={{ marginLeft: "auto", fontSize: 10, background: "var(--brand-50)", color: "var(--brand-700)" }}>ADMIN</span></div>
         {NAV.map((r) => r.length === 1 ? <div key={r[0]} className="sec">{r[0]}</div> : (
           <Link key={r[0]} href={r[3]} className={`nav${active(r[3]) ? " on" : ""}`} aria-current={active(r[3]) ? "page" : undefined}>
             <Icon name={r[2]} size={18} /><span>{r[1]}</span>{counts[r[0]] != null && <span className="count">{compact(counts[r[0]]!)}</span>}

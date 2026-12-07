@@ -168,7 +168,7 @@ export default function ItemScreen() {
                 <IconBtn
                   icon="upload"
                   label="share"
-                  onPress={() => Share.share({ message: `${it.text} — ${it.meaningEn}${it.examples?.[0] ? `\n"${it.examples[0].sentence}"` : ""}\n\nPhrase & Idioms` })}
+                  onPress={() => Share.share({ message: `${it.text} — ${it.meaningEn}${it.examples?.[0] ? `\n"${it.examples[0].sentence}"` : ""}\n\nBidyava: Phrases and Idioms` })}
                 />
               </>
             ) : null

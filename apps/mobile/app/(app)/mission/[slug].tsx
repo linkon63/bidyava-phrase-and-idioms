@@ -178,7 +178,7 @@ export default function MissionScreen() {
         <TopBar
           right={
             m ? (
-              <IconBtn icon="upload" label="share" onPress={() => Share.share({ message: `Join me on the "${m.titleEn}" mission on Phrase & Idioms — ${m.durationDays} days, free.` })} />
+              <IconBtn icon="upload" label="share" onPress={() => Share.share({ message: `Join me on the "${m.titleEn}" mission on Bidyava: Phrases and Idioms — ${m.durationDays} days, free.` })} />
             ) : null
           }
         />

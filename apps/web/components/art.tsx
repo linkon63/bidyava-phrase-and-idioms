@@ -31,12 +31,11 @@ export function Confetti() {
 }
 
 /** App logo: rounded square, serif “ glyph, accent dot (kit.py logo_mark). */
-export function LogoMark({ size = 44, bg = "var(--g-brand)", fg = "#fff" }: { size?: number; bg?: string; fg?: string }) {
-  const dot = Math.max(5, Math.floor(size * 0.16));
+export function LogoMark({ size = 44 }: { size?: number }) {
   return (
-    <div style={{ width: size, height: size, borderRadius: Math.floor(size * 0.3), background: bg, display: "grid", placeItems: "center", position: "relative", flexShrink: 0 }}>
-      <span style={{ fontFamily: "Georgia, serif", fontWeight: 700, fontSize: Math.floor(size * 0.78), lineHeight: 1, color: fg, marginTop: Math.floor(size * 0.28) }}>&ldquo;</span>
-      <i style={{ position: "absolute", right: Math.floor(size * 0.18), top: Math.floor(size * 0.18), width: dot, height: dot, borderRadius: "50%", background: "var(--accent)" }} />
+    <div style={{ width: size, height: size, borderRadius: Math.floor(size * 0.26), background: "#fff", display: "grid", placeItems: "center", flexShrink: 0 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo-mark.png" alt="Bidyava logo" width={Math.round(size * 0.8)} height={Math.round(size * 0.8)} />
     </div>
   );
 }

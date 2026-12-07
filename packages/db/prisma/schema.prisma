@@ -1,5 +1,5 @@
 // =============================================================
-//  Phrase & Idioms — Database schema (PostgreSQL + Prisma)
+//  Bidyava: Phrases and Idioms — Database schema (PostgreSQL + Prisma)
 //  Domains: Auth/User · Content · Practice/Progress · Exam ·
 //           Mission (7/15 day) · Gamification
 // =============================================================

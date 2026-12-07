@@ -3,8 +3,9 @@
 import { ImageResponse } from "next/og";
 import type { VerifyResponse } from "@phrase/shared/api";
 import { verifyOnServer } from "@/lib/api/server";
+import { LOGO_DATA_URI } from "./logo-data";
 
-export const alt = "Phrase & Idioms certificate";
+export const alt = "Bidyava: Phrases and Idioms certificate";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -39,11 +40,9 @@ async function fonts(): Promise<Font[]> {
 const GOLD = "linear-gradient(100deg,#B8892B 0%,#F3D98B 28%,#C9992F 52%,#FBE7A6 74%,#B07F22 100%)";
 
 function Logo({ s }: { s: number }) {
-  const dot = Math.max(5, Math.floor(s * 0.16));
   return (
-    <div style={{ width: s, height: s, borderRadius: Math.floor(s * 0.3), background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-      <div style={{ display: "flex", fontFamily: "Serif", fontSize: Math.floor(s * 0.9), lineHeight: 1, color: "#0B6B57", marginTop: Math.floor(s * 0.4) }}>&ldquo;</div>
-      <div style={{ position: "absolute", right: Math.floor(s * 0.18), top: Math.floor(s * 0.18), width: dot, height: dot, borderRadius: dot, background: "#FF9F0A" }} />
+    <div style={{ width: s, height: s, borderRadius: Math.floor(s * 0.26), background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <img src={LOGO_DATA_URI} width={Math.round(s * 0.8)} height={Math.round(s * 0.8)} alt="" />
     </div>
   );
 }
@@ -72,7 +71,7 @@ function MiniCert({ c }: { c: Valid }) {
     <div style={{ width: 494, height: 349, borderRadius: 10, display: "flex", overflow: "hidden", background: "#FFFCF4", boxShadow: "0 30px 60px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.12)" }}>
       <div style={{ width: 145, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "28px 0 24px", background: "linear-gradient(165deg,#0F6A57 0%,#0B4F42 55%,#073A31 100%)" }}>
         <Logo s={30} />
-        <div style={{ marginTop: 8, fontSize: 7, fontWeight: 700, letterSpacing: 2.4, color: "#F3D98B" }}>PHRASE &amp; IDIOMS</div>
+        <div style={{ marginTop: 8, fontSize: 7, fontWeight: 700, letterSpacing: 2.4, color: "#F3D98B" }}>BIDYAVA IDIOMS</div>
         <div style={{ flex: 1, display: "flex", alignItems: "center" }}><Seal s={84} /></div>
         <div style={{ width: 54, height: 54, borderRadius: 8, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 7, color: "#0B3D33" }}>QR</div>
       </div>
@@ -114,7 +113,7 @@ function Brand() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
       <Logo s={48} />
-      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 4.5, color: "#F3D98B" }}>PHRASE &amp; IDIOMS</div>
+      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 4.5, color: "#F3D98B" }}>BIDYAVA IDIOMS</div>
     </div>
   );
 }

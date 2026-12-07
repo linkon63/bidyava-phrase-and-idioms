@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Phrase & Idioms",
+    "name": "Bidyava: Phrases and Idioms",
     "slug": "phrase-idioms",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "scheme": "phraseidioms",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "app.phraseidioms.mobile",
       "supportsTablet": false
     },
@@ -33,7 +33,7 @@
         {
           "backgroundColor": "#0B6F63",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ],
       "expo-secure-store",
@@ -42,6 +42,12 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dc036ffe-5473-4fa9-b2aa-5176ebe28aea"
+      }
+    },
+    "owner": "linkn63"
   }
 }

@@ -183,7 +183,7 @@ export default function Settings() {
           <span style={{ color: "var(--bad)", fontSize: 16 }}>{t("Log out", "লগ আউট")}</span>
         </button>
       </div>
-      <div className="gfoot center" style={{ marginTop: 0 }}>Phrase &amp; Idioms · v1.0</div>
+      <div className="gfoot center" style={{ marginTop: 0 }}>Bidyava: Phrases and Idioms · v1.0</div>
 
       <Sheet open={!!open} onClose={close} label={t("Settings", "সেটিংস")}>{content}</Sheet>
     </div>

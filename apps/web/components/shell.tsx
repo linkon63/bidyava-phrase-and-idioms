@@ -83,7 +83,7 @@ function SideNav() {
   return (
     <nav className="sidenav hidden md:flex" aria-label={t("Main", "মূল মেনু")}>
       <Link href="/home" className="row g10" style={{ padding: "0 8px 22px", fontWeight: 700, fontSize: 16 }}>
-        <LogoMark size={34} /> <span className="nowrap">Phrase &amp; Idioms</span>
+        <LogoMark size={34} /> <span className="nowrap">Bidyava<small style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--ink-2)" }}>Phrases and Idioms</small></span>
       </Link>
       {TABS.map(nav)}
       <div className="over" style={{ padding: "18px 12px 6px", fontSize: 11 }}>{t("You", "তুমি")}</div>

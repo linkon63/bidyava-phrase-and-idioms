@@ -119,7 +119,7 @@ export default function ExamResult() {
               <IconBtn
                 icon="upload"
                 label="share"
-                onPress={() => Share.share({ message: `I scored ${a.result!.score}/${a.result!.totalMarks} on "${a.exam.titleEn}" on Phrase & Idioms.` })}
+                onPress={() => Share.share({ message: `I scored ${a.result!.score}/${a.result!.totalMarks} on "${a.exam.titleEn}" on Bidyava: Phrases and Idioms.` })}
               />
             ) : null
           }

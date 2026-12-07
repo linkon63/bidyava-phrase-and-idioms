@@ -34,7 +34,7 @@ function Nav() {
   const [q, setQ] = useState("");
   return (
     <header className="vw-nav">
-      <Link href="/" className="row g10" style={{ minWidth: 0 }}><LogoMark size={32} /><span className="vw-brand">Phrase &amp; Idioms</span></Link>
+      <Link href="/" className="row g10" style={{ minWidth: 0 }}><LogoMark size={32} /><span className="vw-brand">Bidyava: Phrases and Idioms</span></Link>
       <span className="vw-desk" style={{ color: "#C7C7CC" }}>|</span>
       <span className="vw-desk" style={{ color: "#5E5E63", fontSize: 15 }}>Certificate verification</span>
       <div style={{ flex: 1 }} />
@@ -79,7 +79,7 @@ function ValidView({ c }: { c: Valid }) {
   const valid = (
     <div className="vw-ok">
       <span className="vw-desk"><Check s={40} /></span><span className="vw-mob"><Check s={30} /></span>
-      <div><div className="vw-ok-t">Valid certificate</div><div className="vw-ok-b">Issued by Phrase &amp; Idioms<span className="vw-desk"> · checked just now</span></div></div>
+      <div><div className="vw-ok-t">Valid certificate</div><div className="vw-ok-b">Issued by Bidyava: Phrases and Idioms<span className="vw-desk"> · checked just now</span></div></div>
     </div>
   );
   return (
@@ -171,7 +171,7 @@ export function VerifyView({ code, initial }: { code: string; initial?: VerifyRe
   else if (!r) body = <Loading />;
   else if (r.state === "valid") body = <ValidView c={r.certificate} />;
   else if (r.state === "private") body = (
-    <Status tone="ok" title="Valid certificate" body="Issued by Phrase & Idioms · the holder keeps the details private"
+    <Status tone="ok" title="Valid certificate" body="Issued by Bidyava: Phrases and Idioms · the holder keeps the details private"
       rows={[["Program", r.certificate.missionTitle], ["Issued", certDate(r.certificate.issuedAt)], ["Certificate ID", <span key="c" className="vw-mono">{r.certificate.code}</span>]]} />
   );
   else if (r.state === "revoked") body = (
