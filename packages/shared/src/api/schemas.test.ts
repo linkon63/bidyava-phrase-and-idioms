@@ -3,6 +3,7 @@ import {
   AdminBadgeBody,
   AdminCategoryBody,
   AdminImportBody,
+  AdminImportResponse,
   AdminItemBody,
   AnswerPracticeBody,
   ErrorBody,
@@ -84,7 +85,13 @@ describe("request schemas", () => {
     bad(AdminItemBody, { type: "IDIOM", lang: "FR", text: "x", meaningEn: "y", meaningBn: "z" });
     bad(AdminItemBody, { type: "IDIOM", lang: "EN", text: "", meaningEn: "y", meaningBn: "z" });
     ok(AdminImportBody, { csv: "a,b", dryRun: true });
+    ok(AdminImportBody, { csv: "a,b", mode: "SKIP_EXISTING", rowOffset: 100 });
+    ok(AdminImportBody, { csv: "a,b", mode: "SYNC_EXISTING", publish: true });
     bad(AdminImportBody, { csv: "" });
+    bad(AdminImportBody, { csv: "a,b", mode: "MERGE" });
+    bad(AdminImportBody, { csv: "a,b", rowOffset: -1 });
+    ok(AdminImportResponse, { total: 3, inserted: 1, created: 1, updated: 1, skipped: 1, failed: 0, dryRun: false, mode: "SKIP_EXISTING", errors: [] });
+    bad(AdminImportResponse, { created: 1, updated: 0, skipped: 0, dryRun: false, errors: [] });
     ok(GenerateQuestionsBody, {});
     ok(GenerateQuestionsBody, { itemIds: ["a"], types: ["MCQ_MEANING", "MATCH"], status: "DRAFT" });
     bad(GenerateQuestionsBody, { types: ["ESSAY"] });

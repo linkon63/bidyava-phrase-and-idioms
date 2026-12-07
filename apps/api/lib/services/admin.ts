@@ -1,6 +1,7 @@
 /** Admin helpers: serializers, slugs, equivalents, CSV import, question generation, mission day merge. */
 import { prisma, type Prisma } from "@phrase/db";
 import { generateQuestions, hashString, levelFromXp, dateToDay, type GenItem } from "@phrase/core";
+import { normalizeIdiomKey, parseAndValidateIdiomsCsv, parseCsvStrict, type ValidIdiomCsvRow } from "@phrase/shared/csv";
 import type { api } from "@phrase/shared";
 import { categoryRef, itemRef, type Tx } from "./common";
 import { QUESTION_INCLUDE, adminQuestion } from "./questions";
@@ -84,115 +85,223 @@ export async function setExamples(tx: Tx, itemId: string, examples: { sentence: 
 // ---------------------------------------------------------------------------
 
 export function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let q = false;
-  const s = text.replace(/^﻿/, "");
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (q) {
-      if (ch === '"') {
-        if (s[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else q = false;
-      } else cell += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ",") {
-      row.push(cell);
-      cell = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && s[i + 1] === "\n") i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = "";
-    } else cell += ch;
-  }
-  if (cell !== "" || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+  return parseCsvStrict(text).records.map((r) => r.cells);
 }
 
-const ENUM = {
-  lang: ["EN", "BN"],
-  type: ["IDIOM", "PHRASE", "PROVERB"],
-  difficulty: ["BEGINNER", "INTERMEDIATE", "ADVANCED"],
-  status: ["DRAFT", "PUBLISHED", "ARCHIVED"],
-} as const;
+const SERVER_CHUNK_SIZE = 100;
 
-export async function importItemsCsv(csv: string, opts: { publish?: boolean; dryRun?: boolean }): Promise<api.AdminImportResponse> {
-  const rows = parseCsv(csv);
-  const out: api.AdminImportResponse = { created: 0, updated: 0, skipped: 0, dryRun: !!opts.dryRun, errors: [] };
-  if (rows.length < 2) {
-    out.errors.push({ row: 1, message: "CSV needs a header row and at least one data row" });
-    return out;
-  }
-  const header = rows[0].map((h) => h.trim().toLowerCase());
-  for (const need of ["lang", "text", "meaning_en", "meaning_bn"]) {
-    if (!header.includes(need)) out.errors.push({ row: 1, message: `missing column "${need}"` });
-  }
-  if (out.errors.length) return out;
+export async function importItemsCsv(
+  csv: string,
+  opts: { mode?: api.ImportMode; publish?: boolean; dryRun?: boolean; rowOffset?: number },
+): Promise<api.AdminImportResponse> {
+  const mode: api.ImportMode = opts.mode ?? "SYNC_EXISTING";
   const cats = await prisma.category.findMany();
   const catBy = new Map<string, string>();
   for (const c of cats) {
     catBy.set(c.slug.toLowerCase(), c.id);
     catBy.set(c.nameEn.toLowerCase(), c.id);
   }
-  for (let r = 1; r < rows.length; r++) {
-    const rowNo = r + 1;
-    const get = (k: string) => (rows[r][header.indexOf(k)] ?? "").trim();
-    const up = (k: string) => get(k).toUpperCase();
-    const lang = up("lang");
-    const type = up("type") || "IDIOM";
-    const difficulty = up("difficulty") || "BEGINNER";
-    const status = up("status") || (opts.publish ? "PUBLISHED" : "DRAFT");
-    const text = get("text");
-    const meaningEn = get("meaning_en");
-    const meaningBn = get("meaning_bn");
-    const bad =
-      !(ENUM.lang as readonly string[]).includes(lang) ? "lang must be EN or BN"
-      : !(ENUM.type as readonly string[]).includes(type) ? "type must be IDIOM, PHRASE or PROVERB"
-      : !(ENUM.difficulty as readonly string[]).includes(difficulty) ? "difficulty must be BEGINNER, INTERMEDIATE or ADVANCED"
-      : !(ENUM.status as readonly string[]).includes(status) ? "status must be DRAFT, PUBLISHED or ARCHIVED"
-      : !text ? "text is required"
-      : !meaningEn || !meaningBn ? "meaning_en and meaning_bn are required"
-      : null;
-    if (bad) {
-      out.errors.push({ row: rowNo, message: bad });
-      out.skipped++;
-      continue;
-    }
-    const catKey = get("category").toLowerCase();
-    const categoryId = catKey ? (catBy.get(catKey) ?? null) : null;
-    if (catKey && !categoryId) out.errors.push({ row: rowNo, message: `unknown category "${get("category")}" (imported without one)` });
-    const slug = slugify(text, lang as "EN" | "BN");
-    const data = {
-      lang: lang as "EN" | "BN",
-      type: type as "IDIOM",
-      difficulty: difficulty as "BEGINNER",
-      status: status as "DRAFT",
-      text,
-      meaningEn,
-      meaningBn,
-      categoryId,
-      explanation: get("explanation") || null,
-      origin: get("origin") || null,
-      pronunciation: get("pronunciation") || null,
+
+  const parsed = parseAndValidateIdiomsCsv(csv, {
+    defaultStatus: opts.publish ? "PUBLISHED" : "DRAFT",
+    rowOffset: opts.rowOffset,
+    validCategories: catBy,
+  });
+
+  if (parsed.fatalErrors.length > 0) {
+    return {
+      total: 0,
+      inserted: 0,
+      created: 0,
+      updated: 0,
+      skipped: 0,
+      failed: 0,
+      dryRun: !!opts.dryRun,
+      mode,
+      errors: parsed.fatalErrors,
     };
-    const existing = await prisma.item.findUnique({ where: { slug } });
-    if (existing) out.updated++;
-    else out.created++;
-    if (opts.dryRun) continue;
-    await prisma.$transaction(async (tx) => {
-      const it = await tx.item.upsert({ where: { slug }, create: { slug, ...data }, update: data });
-      const ex = get("example");
-      if (ex) await setExamples(tx, it.id, [{ sentence: ex, translation: get("example_translation") || null }]);
-    });
   }
+
+  const invalidRowNumbers = new Set(parsed.errors.map((e) => e.row));
+  const out: api.AdminImportResponse = {
+    total: parsed.totalRows,
+    inserted: 0,
+    created: 0,
+    updated: 0,
+    skipped: 0,
+    failed: invalidRowNumbers.size,
+    dryRun: !!opts.dryRun,
+    mode,
+    errors: [...parsed.errors],
+  };
+
+  const knownByIdiomKey = new Map<string, { id: string; slug: string; text: string }>();
+  const knownSlugs = new Set<string>();
+
+  const toItemData = (row: ValidIdiomCsvRow) => ({
+    lang: row.lang,
+    type: row.type,
+    difficulty: row.difficulty,
+    status: row.status,
+    text: row.idiom,
+    meaningEn: row.meaningEn,
+    meaningBn: row.meaningBn,
+    categoryId: row.categoryId,
+    explanation: row.explanation,
+    origin: row.origin,
+    pronunciation: row.pronunciation,
+  });
+
+  const allocSlug = async (base: string): Promise<string> => {
+    let candidate = base;
+    for (let i = 2; ; i++) {
+      if (!knownSlugs.has(candidate)) {
+        const hit = await prisma.item.findUnique({ where: { slug: candidate }, select: { id: true } });
+        if (!hit) {
+          knownSlugs.add(candidate);
+          return candidate;
+        }
+        knownSlugs.add(candidate);
+      }
+      candidate = `${base}-${i}`;
+    }
+  };
+
+  for (let start = 0; start < parsed.validRows.length; start += SERVER_CHUNK_SIZE) {
+    const chunk = parsed.validRows.slice(start, start + SERVER_CHUNK_SIZE);
+
+    const textsToLookup = [...new Set(chunk.filter((r) => !knownByIdiomKey.has(r.idiomKey)).map((r) => r.idiom))];
+    const slugsToLookup = [...new Set(chunk.map((r) => slugify(r.idiom, r.lang)).filter((s) => !knownSlugs.has(s)))];
+
+    if (textsToLookup.length > 0 || slugsToLookup.length > 0) {
+      const existingRows = await prisma.item.findMany({
+        where: {
+          OR: [
+            ...(textsToLookup.length ? [{ text: { in: textsToLookup, mode: "insensitive" as const } }] : []),
+            ...(slugsToLookup.length ? [{ slug: { in: slugsToLookup } }] : []),
+          ],
+        },
+        select: { id: true, slug: true, text: true },
+      });
+      for (const item of existingRows) {
+        knownSlugs.add(item.slug);
+        const key = normalizeIdiomKey(item.text);
+        if (!knownByIdiomKey.has(key)) {
+          knownByIdiomKey.set(key, item);
+        }
+      }
+    }
+
+    const toInsert: { row: ValidIdiomCsvRow; slug: string }[] = [];
+    const toUpdate: { row: ValidIdiomCsvRow; existingId: string }[] = [];
+
+    for (const row of chunk) {
+      const existing = knownByIdiomKey.get(row.idiomKey);
+      if (existing) {
+        if (mode === "SKIP_EXISTING") {
+          out.skipped++;
+        } else {
+          toUpdate.push({ row, existingId: existing.id });
+          out.updated++;
+        }
+      } else {
+        const slug = await allocSlug(slugify(row.idiom, row.lang));
+        knownByIdiomKey.set(row.idiomKey, { id: "__pending__", slug, text: row.idiom });
+        toInsert.push({ row, slug });
+        out.inserted++;
+      }
+    }
+
+    if (opts.dryRun) continue;
+
+    if (toInsert.length > 0) {
+      try {
+        const createdItems = await prisma.$transaction(async (tx) => {
+          const inserted = await tx.item.createManyAndReturn({
+            data: toInsert.map(({ row, slug }) => ({ slug, ...toItemData(row) })),
+            select: { id: true, slug: true, text: true },
+          });
+          const bySlug = new Map(inserted.map((it) => [it.slug, it.id]));
+          const examplesData = toInsert.flatMap(({ row, slug }) => {
+            const itemId = bySlug.get(slug);
+            if (!itemId || !row.example) return [];
+            return [{ itemId, sentence: row.example, translation: row.exampleTranslation, sortOrder: 0 }];
+          });
+          if (examplesData.length > 0) {
+            await tx.itemExample.createMany({ data: examplesData });
+          }
+          return inserted;
+        });
+        for (const item of createdItems) {
+          knownSlugs.add(item.slug);
+          knownByIdiomKey.set(normalizeIdiomKey(item.text), item);
+        }
+      } catch {
+        for (const { row } of toInsert) {
+          try {
+            const created = await prisma.$transaction(async (tx) => {
+              const s = await uniqueSlug(tx, slugify(row.idiom, row.lang));
+              const it = await tx.item.create({
+                data: { slug: s, ...toItemData(row) },
+                select: { id: true, slug: true, text: true },
+              });
+              if (row.example) {
+                await setExamples(tx, it.id, [{ sentence: row.example, translation: row.exampleTranslation }]);
+              }
+              return it;
+            });
+            knownSlugs.add(created.slug);
+            knownByIdiomKey.set(normalizeIdiomKey(created.text), created);
+          } catch {
+            out.inserted = Math.max(0, out.inserted - 1);
+            out.failed++;
+            knownByIdiomKey.delete(row.idiomKey);
+            out.errors.push({ row: row.rowNumber, idiom: row.idiom, message: "Failed to insert row" });
+          }
+        }
+      }
+    }
+
+    if (toUpdate.length > 0) {
+      const resolvedUpdates = toUpdate
+        .map(({ row, existingId }) => ({
+          row,
+          targetId: existingId === "__pending__" ? knownByIdiomKey.get(row.idiomKey)?.id : existingId,
+        }))
+        .filter((u): u is { row: ValidIdiomCsvRow; targetId: string } => Boolean(u.targetId && u.targetId !== "__pending__"));
+
+      if (resolvedUpdates.length > 0) {
+        try {
+          await prisma.$transaction(async (tx) => {
+            for (const { row, targetId } of resolvedUpdates) {
+              await tx.item.update({ where: { id: targetId }, data: toItemData(row) });
+              if (row.example) {
+                await setExamples(tx, targetId, [{ sentence: row.example, translation: row.exampleTranslation }]);
+              }
+            }
+          });
+        } catch {
+          for (const { row, targetId } of resolvedUpdates) {
+            try {
+              await prisma.$transaction(async (tx) => {
+                await tx.item.update({ where: { id: targetId }, data: toItemData(row) });
+                if (row.example) {
+                  await setExamples(tx, targetId, [{ sentence: row.example, translation: row.exampleTranslation }]);
+                }
+              });
+            } catch {
+              out.updated = Math.max(0, out.updated - 1);
+              out.failed++;
+              out.errors.push({ row: row.rowNumber, idiom: row.idiom, message: "Failed to update row" });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  out.created = out.inserted;
+  out.errors.sort((a, b) => a.row - b.row);
   return out;
 }
 

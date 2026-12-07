@@ -540,7 +540,22 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .twrap { overflow-x: auto; }
 .agrid { display: grid; gap: 16px; }
 .agrid.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.agrid.k5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .agrid.q3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.import-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.import-mode { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line) inset; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.import-mode:hover:not(:disabled) { background: #F7FAF9; }
+.import-mode.on { background: var(--brand-50); box-shadow: 0 0 0 2px var(--brand) inset; }
+.import-mode:disabled { opacity: .6; cursor: not-allowed; }
+.twrap.sticky { max-block-size: min(520px, 65vh); overflow: auto; }
+.twrap.sticky .tbl thead th { position: sticky; top: 0; z-index: 1; background: #FAFAFC; }
+.import-progress { width: 100%; height: 10px; accent-color: var(--brand); border-radius: 999px; }
+@supports not (accent-color: var(--brand)) {
+  .import-progress { -webkit-appearance: none; -moz-appearance: none; appearance: none; border: none; background: var(--surface-2); }
+  .import-progress::-webkit-progress-bar { background: var(--surface-2); border-radius: 999px; }
+  .import-progress::-webkit-progress-value { background: var(--brand); border-radius: 999px; }
+  .import-progress::-moz-progress-bar { background: var(--brand); border-radius: 999px; }
+}
 .acols { display: flex; gap: 20px; align-items: flex-start; }
 .acols > * { min-width: 0; }
 .qdots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); margin-right: 2px; }
@@ -548,6 +563,7 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 .dayrow.on { background: var(--brand-50); box-shadow: inset 0 0 0 1.5px var(--brand); }
 @media (max-width: 1100px) {
   .agrid.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agrid.k5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .agrid.q3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .acols { flex-direction: column; align-items: stretch; }
   .acols > * { width: auto !important; flex: none !important; }
@@ -561,6 +577,6 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
   .side-user { margin: 0; padding: 0; border: 0; }
   .ahead { height: auto; padding: 14px 16px; flex-wrap: wrap; }
   .abody { padding: 16px; }
-  .agrid.k4, .agrid.q3 { grid-template-columns: minmax(0, 1fr); }
+  .agrid.k4, .agrid.k5, .agrid.q3, .import-mode-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .aacts > .btn, .aacts > a.btn, .admin .row > .btn { flex: none; white-space: nowrap; }

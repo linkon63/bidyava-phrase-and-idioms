@@ -6,7 +6,7 @@ import type { AdminItemBody, ItemRef, ItemType, Lang } from "@phrase/shared/api"
 import { APage, BnText, Btn, Choice, Field, LEVELS, LangTag, StatusTag } from "@/components/admin";
 import { Icon } from "@/components/icon";
 import { ErrorState, Loading, useToast } from "@/components/kit";
-import { useAdminCategories, useAdminItem, useAdminItems, useAdminSaveItem } from "@/lib/api/hooks";
+import { useAdminCategories, useAdminGenerate, useAdminItem, useAdminItems, useAdminSaveItem } from "@/lib/api/hooks";
 import { itemToBody } from "../body";
 
 const BLANK: AdminItemBody = { type: "IDIOM", lang: "EN", text: "", meaningEn: "", meaningBn: "", difficulty: "BEGINNER", status: "DRAFT", examples: [{ sentence: "", translation: "" }], equivalentIds: [] };
@@ -19,6 +19,7 @@ export default function ItemEditor({ params }: { params: Promise<{ id: string }>
   const q = useAdminItem(id);
   const cats = useAdminCategories();
   const save = useAdminSaveItem();
+  const gen = useAdminGenerate();
   const [b, setB] = useState<AdminItemBody>(BLANK);
   const [eqs, setEqs] = useState<ItemRef[]>([]);
   const [find, setFind] = useState("");
@@ -33,7 +34,13 @@ export default function ItemEditor({ params }: { params: Promise<{ id: string }>
     if (!b.text.trim() || !b.meaningEn.trim() || !b.meaningBn.trim()) { toast({ title: "Text and both meanings are required", icon: "x" }); return; }
     const body = { ...b, status, examples: ex.filter((e) => e.sentence.trim()), equivalentIds: eqs.map((e) => e.id) };
     save.mutate({ id: isNew ? undefined : id, body }, {
-      onSuccess: (r) => { toast({ title: status === "PUBLISHED" ? "Published" : "Draft saved", icon: "check" }); if (isNew) router.replace(`/admin/items/${r.id}`); },
+      onSuccess: async (r) => {
+        if (status === "PUBLISHED" && r.questionCount === 0) {
+          await gen.mutateAsync({ itemIds: [r.id], status: "PUBLISHED", skipExisting: true }).catch(() => undefined);
+        }
+        toast({ title: status === "PUBLISHED" ? "Published" : "Draft saved", icon: "check" });
+        if (isNew) router.replace(`/admin/items/${r.id}`);
+      },
       onError: (e) => toast({ title: "Could not save", body: e.message, icon: "x" }),
     });
   };

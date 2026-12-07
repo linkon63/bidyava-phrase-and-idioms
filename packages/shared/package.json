@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./copy": "./src/copy.ts",
     "./share": "./src/share.ts",
+    "./csv": "./src/csv.ts",
     "./api": "./src/api/index.ts",
     "./copy/*": "./copy/*"
   },

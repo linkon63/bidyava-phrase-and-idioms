@@ -17,6 +17,7 @@ import {
   Difficulty,
   FlashRating,
   HintPolicy,
+  ImportMode,
   ItemType,
   Lang,
   MasteryStatus,
@@ -1030,18 +1031,38 @@ export type AdminItem = z.infer<typeof AdminItem>;
 export const AdminItemList = paginated(AdminItem);
 
 /**
- * CSV import. Send either JSON `{ csv: "<text>", publish?: boolean, dryRun?: boolean }`
+ * CSV import. Send either JSON `{ csv: "<text>", mode?, publish?: boolean, dryRun?: boolean, rowOffset?: number }`
  * or multipart form-data with a `file` field. Header row (order free):
- *   lang,type,text,meaning_en,meaning_bn,difficulty,category,example,example_translation,explanation,origin,pronunciation,status
- * Rows upsert by slug (derived from text).
+ *   idiom (or text),lang,type,meaning_en,meaning_bn,difficulty,category,example,example_translation,explanation,origin,pronunciation,status
+ * Rows match existing idioms by normalized `idiom` text.
  */
-export const AdminImportBody = z.object({ csv: z.string().min(1), publish: z.boolean().optional(), dryRun: z.boolean().optional() });
+export const AdminImportBody = z.object({
+  csv: z.string().min(1),
+  mode: ImportMode.optional(),
+  publish: z.boolean().optional(),
+  dryRun: z.boolean().optional(),
+  rowOffset: z.number().int().min(0).optional(),
+});
+export type AdminImportBody = z.infer<typeof AdminImportBody>;
+
+export const AdminImportRowError = z.object({
+  row: z.number().int(),
+  idiom: z.string().optional(),
+  field: z.string().optional(),
+  message: z.string(),
+});
+export type AdminImportRowError = z.infer<typeof AdminImportRowError>;
+
 export const AdminImportResponse = z.object({
+  total: z.number().int(),
+  inserted: z.number().int(),
   created: z.number().int(),
   updated: z.number().int(),
   skipped: z.number().int(),
+  failed: z.number().int(),
   dryRun: z.boolean(),
-  errors: z.array(z.object({ row: z.number().int(), message: z.string() })),
+  mode: ImportMode,
+  errors: z.array(AdminImportRowError),
 });
 export type AdminImportResponse = z.infer<typeof AdminImportResponse>;
 

@@ -61,34 +61,55 @@ describe("admin: categories + items", () => {
 });
 
 describe("admin: CSV import", () => {
-  const header = "lang,text,meaning_en,meaning_bn,type,difficulty,example";
+  const header = "idiom,lang,meaning_en,meaning_bn,type,difficulty,example";
 
-  it("dry run counts but writes nothing; real import creates; re-import updates", async () => {
+  it("dry run counts but writes nothing; real import inserts; SYNC_EXISTING updates while preserving slug; SKIP_EXISTING skips", async () => {
     const t = tag();
-    const csv = `${header}\nEN,CSV idiom ${t},csv meaning,সিএসভি,IDIOM,BEGINNER,"An example, with a comma, for CSV idiom ${t}."\n`;
-    const dry = await admin.post("/api/v1/admin/items/import", { csv, dryRun: true });
+    const idiom = `CSV idiom ${t}`;
+    const csv = `${header}\n${idiom},EN,csv meaning,সিএসভি,IDIOM,BEGINNER,"An example, with a comma, for ${idiom}."\n`;
+    const dry = await admin.post("/api/v1/admin/items/import", { csv, dryRun: true, mode: "SKIP_EXISTING" });
     expect(dry.status).toBe(200);
-    expect(dry.body).toMatchObject({ created: 1, updated: 0, skipped: 0, dryRun: true, errors: [] });
+    expect(dry.body).toMatchObject({ total: 1, inserted: 1, created: 1, updated: 0, skipped: 0, failed: 0, dryRun: true, mode: "SKIP_EXISTING", errors: [] });
     const p = await db();
-    expect(await p.item.count({ where: { text: `CSV idiom ${t}` } })).toBe(0);
+    expect(await p.item.count({ where: { text: idiom } })).toBe(0);
 
-    const real = await admin.post("/api/v1/admin/items/import", { csv, publish: true });
-    expect(real.body).toMatchObject({ created: 1, updated: 0, dryRun: false });
-    const row = await p.item.findFirstOrThrow({ where: { text: `CSV idiom ${t}` }, include: { examples: true } });
+    const real = await admin.post("/api/v1/admin/items/import", { csv, publish: true, mode: "SKIP_EXISTING" });
+    expect(real.status).toBe(200);
+    expect(real.body).toMatchObject({ total: 1, inserted: 1, created: 1, updated: 0, skipped: 0, failed: 0, dryRun: false, mode: "SKIP_EXISTING" });
+    const row = await p.item.findFirstOrThrow({ where: { text: idiom }, include: { examples: true } });
     expect(row.status).toBe("PUBLISHED");
-    expect(row.examples[0].sentence).toBe(`An example, with a comma, for CSV idiom ${t}.`);
+    expect(row.examples[0].sentence).toBe(`An example, with a comma, for ${idiom}.`);
 
-    const again = await admin.post("/api/v1/admin/items/import", { csv });
-    expect(again.body).toMatchObject({ created: 0, updated: 1 });
+    // SKIP_EXISTING matches by idiom (case-insensitive) and skips existing records, while inserting new ones
+    const newIdiom = `CSV new ${t}`;
+    const skipCsv = `${header}\n${idiom.toLowerCase()},EN,changed meaning,পরিবর্তিত,IDIOM,BEGINNER,\n${newIdiom},EN,brand new,নতুন,IDIOM,BEGINNER,\n`;
+    const skipRes = await admin.post("/api/v1/admin/items/import", { csv: skipCsv, mode: "SKIP_EXISTING" });
+    expect(skipRes.status).toBe(200);
+    expect(skipRes.body).toMatchObject({ total: 2, inserted: 1, updated: 0, skipped: 1, failed: 0, mode: "SKIP_EXISTING" });
+    const unchanged = await p.item.findUniqueOrThrow({ where: { id: row.id } });
+    expect(unchanged.meaningEn).toBe("csv meaning");
+
+    // SYNC_EXISTING updates existing idioms by idiom key without altering slug
+    const syncCsv = `${header}\n  ${idiom.toUpperCase()} ,EN,updated meaning,হালনাগাদ,IDIOM,INTERMEDIATE,\n${idiom},EN,final meaning,চূড়ান্ত,IDIOM,ADVANCED,\n`;
+    const syncRes = await admin.post("/api/v1/admin/items/import", { csv: syncCsv, mode: "SYNC_EXISTING" });
+    expect(syncRes.status).toBe(200);
+    expect(syncRes.body).toMatchObject({ total: 2, inserted: 0, updated: 2, skipped: 0, failed: 0, mode: "SYNC_EXISTING" });
+    const updated = await p.item.findUniqueOrThrow({ where: { id: row.id } });
+    expect(updated.slug).toBe(row.slug);
+    expect(updated.meaningEn).toBe("final meaning");
+
+    const newRow = await p.item.findFirstOrThrow({ where: { text: newIdiom } });
     await admin.del(`/api/v1/admin/items/${row.id}`);
+    await admin.del(`/api/v1/admin/items/${newRow.id}`);
   });
 
-  it("bad rows are skipped with row numbers; a missing column fails the file", async () => {
+  it("bad rows are reported as failed with row numbers; a missing column fails the file", async () => {
     const t = tag();
-    const csv = `${header}\nXX,Bad lang ${t},m,ম,IDIOM,,\nEN,,m,ম,IDIOM,,\nEN,Good ${t},m,ম,BLAH,,\n`;
+    const legacyHeader = "lang,text,meaning_en,meaning_bn,type,difficulty,example";
+    const csv = `${legacyHeader}\nXX,Bad lang ${t},m,ম,IDIOM,,\nEN,,m,ম,IDIOM,,\nEN,Good ${t},m,ম,BLAH,,\n`;
     const r = await admin.post("/api/v1/admin/items/import", { csv, dryRun: true });
     expect(r.status).toBe(200);
-    expect(r.body.skipped).toBe(3);
+    expect(r.body).toMatchObject({ total: 3, inserted: 0, updated: 0, skipped: 0, failed: 3 });
     expect(r.body.errors.map((e: Json) => e.row)).toEqual([2, 3, 4]);
 
     const miss = await admin.post("/api/v1/admin/items/import", { csv: "lang,text\nEN,x\n", dryRun: true });

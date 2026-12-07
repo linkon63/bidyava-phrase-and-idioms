@@ -4,6 +4,7 @@
  */
 import { ogText, shareCaption, shareLinks, shareTones, verifyUrl } from "@phrase/shared/share";
 import { toShareTrack } from "@phrase/shared/api";
+import { normalizeIdiomKey, parseAndValidateIdiomsCsv } from "@phrase/shared/csv";
 import { ApiError } from "../errors";
 import type {
   AdminItem, AdminQuestion, AnswerPracticeResponse, Api, BadgeItem, CertificateResponse, DailyGoal, ExamAttemptResponse,
@@ -929,18 +930,91 @@ export const mockApi: Api = {
     }),
     deleteItem: () => lag(() => undefined),
     importItems: (b) => lag(() => {
-      const rows = b.csv.trim().split(/\r?\n/).slice(1).filter(Boolean);
-      const errors: { row: number; message: string }[] = [];
-      let created = 0; let updated = 0;
-      rows.forEach((line, i) => {
-        const cols = line.split(",");
-        if (cols.length < 5 || !cols[2]?.trim()) errors.push({ row: i + 2, message: "text, meaning_en and meaning_bn are required" });
-        else if (!["EN", "BN"].includes(cols[0].trim().toUpperCase())) errors.push({ row: i + 2, message: `lang must be EN or BN (got “${cols[0]}”)` });
-        else if (ITEMS.some((x) => x.text.toLowerCase() === cols[2].trim().toLowerCase())) updated++;
-        else created++;
+      const mode = b.mode ?? "SYNC_EXISTING";
+      const cats = new Map<string, string>();
+      for (const c of CATEGORIES) {
+        cats.set(c.slug.toLowerCase(), c.slug);
+        cats.set(c.nameEn.toLowerCase(), c.slug);
+      }
+      const parsed = parseAndValidateIdiomsCsv(b.csv, {
+        defaultStatus: b.publish ? "PUBLISHED" : "DRAFT",
+        rowOffset: b.rowOffset,
+        validCategories: cats,
       });
-      return { created, updated, skipped: errors.length, dryRun: !!b.dryRun, errors };
-    }, 600),
+      if (parsed.fatalErrors.length > 0) {
+        return { total: 0, inserted: 0, created: 0, updated: 0, skipped: 0, failed: 0, dryRun: !!b.dryRun, mode, errors: parsed.fatalErrors };
+      }
+      let inserted = 0;
+      let updated = 0;
+      let skipped = 0;
+      const failed = parsed.totalRows - parsed.validRows.length;
+      const seenInFile = new Map<string, SeedItem>();
+      for (const it of ITEMS) seenInFile.set(normalizeIdiomKey(it.text), it);
+
+      for (const row of parsed.validRows) {
+        const hit = seenInFile.get(row.idiomKey);
+        if (hit) {
+          if (mode === "SKIP_EXISTING") {
+            skipped++;
+          } else {
+            updated++;
+            if (!b.dryRun) {
+              hit.lang = row.lang;
+              hit.type = row.type;
+              hit.text = row.idiom;
+              hit.meaningEn = row.meaningEn;
+              hit.meaningBn = row.meaningBn;
+              hit.difficulty = row.difficulty;
+              if (row.categoryId) hit.category = row.categoryId;
+              if (row.example) {
+                hit.example = row.example;
+                hit.translation = row.exampleTranslation ?? "";
+              }
+              if (row.pronunciation !== null) hit.pron = row.pronunciation;
+              if (row.explanation !== null) hit.explanation = row.explanation;
+              if (row.origin !== null) hit.origin = row.origin;
+            }
+          }
+        } else {
+          inserted++;
+          const slugBase = row.idiom.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `item-${ITEMS.length + 1}`;
+          const newItem: SeedItem = {
+            id: nextId("it"),
+            slug: slugBase,
+            lang: row.lang,
+            type: row.type,
+            text: row.idiom,
+            meaningEn: row.meaningEn,
+            meaningBn: row.meaningBn,
+            difficulty: row.difficulty,
+            category: row.categoryId ?? "easy",
+            example: row.example,
+            translation: row.exampleTranslation ?? "",
+            eq: [],
+            pron: row.pronunciation ?? undefined,
+            explanation: row.explanation ?? undefined,
+            origin: row.origin ?? undefined,
+          };
+          seenInFile.set(row.idiomKey, newItem);
+          if (!b.dryRun) {
+            ITEMS.unshift(newItem);
+            ITEM_BY_ID.set(newItem.id, newItem);
+            ITEM_BY_SLUG.set(newItem.slug, newItem);
+          }
+        }
+      }
+      return {
+        total: parsed.totalRows,
+        inserted,
+        created: inserted,
+        updated,
+        skipped,
+        failed,
+        dryRun: !!b.dryRun,
+        mode,
+        errors: parsed.errors,
+      };
+    }, 240),
     questions: (q) => lag(() => {
       const needle = q?.q?.toLowerCase();
       return page(adminQ().filter((x) => (!q?.status || x.status === q.status) && (!q?.type || x.type === q.type) && (!q?.lang || x.lang === q.lang) && (!q?.itemId || x.itemId === q.itemId) && (!needle || x.prompt.toLowerCase().includes(needle))), q?.cursor, q?.limit ?? 25);

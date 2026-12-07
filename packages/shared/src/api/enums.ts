@@ -74,6 +74,9 @@ export type FlashRating = z.infer<typeof FlashRating>;
 export const HintPolicy = z.enum(["ALWAYS", "AFTER_WRONG", "NEVER"]);
 export type HintPolicy = z.infer<typeof HintPolicy>;
 
+export const ImportMode = z.enum(["SKIP_EXISTING", "SYNC_EXISTING"]);
+export type ImportMode = z.infer<typeof ImportMode>;
+
 const TRACK_TO_SHARE: Record<Track, ShareTrack> = { ENGLISH: "EN", BANGLA: "BN", MIXED: "MIX" };
 const SHARE_TO_TRACK: Record<ShareTrack, Track> = { EN: "ENGLISH", BN: "BANGLA", MIX: "MIXED" };
 export const toShareTrack = (t: Track): ShareTrack => TRACK_TO_SHARE[t];

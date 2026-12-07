@@ -4,7 +4,7 @@
  */
 export type * from "@phrase/shared/api";
 import type {
-  ActiveMissionsResponse, AdminCategory, AdminCategoryBody, AdminExam, AdminExamBody, AdminImportResponse, AdminItem,
+  ActiveMissionsResponse, AdminCategory, AdminCategoryBody, AdminExam, AdminExamBody, AdminImportBody, AdminImportResponse, AdminItem,
   AdminItemBody, AdminMission, AdminMissionBody, AdminQuestion, AdminQuestionBody, AdminStatsResponse, AdminUser,
   AnswerPracticeBody, AnswerPracticeResponse, BadgesResponse, BookmarkResponse, CategoriesResponse, CertificateListResponse,
   CertificateResponse, Difficulty, ExamAttemptResponse, ExamDetail, ExamListResponse, GenerateQuestionsBody,
@@ -101,7 +101,7 @@ export interface Api {
     createItem(b: AdminItemBody): Promise<AdminItem>;
     updateItem(id: string, b: Partial<AdminItemBody>): Promise<AdminItem>;
     deleteItem(id: string): Promise<void>;
-    importItems(b: { csv: string; publish?: boolean; dryRun?: boolean }): Promise<AdminImportResponse>;
+    importItems(b: AdminImportBody): Promise<AdminImportResponse>;
     questions(q?: AdminListParams & { type?: QuestionType; lang?: Lang; difficulty?: Difficulty; itemId?: string }): Promise<Paginated<AdminQuestion>>;
     updateQuestion(id: string, b: Partial<AdminQuestionBody>): Promise<AdminQuestion>;
     generateQuestions(b: GenerateQuestionsBody): Promise<GenerateQuestionsResponse>;

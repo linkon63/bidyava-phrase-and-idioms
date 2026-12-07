@@ -3,7 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { api } from "./index";
 import type {
-  AdminCategoryBody, AdminExamBody, AdminItemBody, AdminMissionBody, AdminQuestionBody, AnswerPracticeBody, Difficulty, GenerateQuestionsBody,
+  AdminCategoryBody, AdminExamBody, AdminImportBody, AdminItemBody, AdminMissionBody, AdminQuestionBody, AnswerPracticeBody, Difficulty, GenerateQuestionsBody,
   ItemListQuery, LogShareBody, Role, SaveExamAnswersBody, ShareTone, SignUpBody, StartPracticeBody, Track, UpdateCertificateBody, UpdateMeBody,
   AdminListParams, Lang, QuestionType, ContentStatus, VerifyResponse,
 } from "./types";
@@ -205,7 +205,7 @@ export function useAdminSaveItem() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
   });
 }
-export const useAdminImport = () => useMutation({ mutationFn: (b: { csv: string; publish?: boolean; dryRun?: boolean }) => api.admin.importItems(b) });
+export const useAdminImport = () => useMutation({ mutationFn: (b: AdminImportBody) => api.admin.importItems(b) });
 export const useAdminQuestions = (q: AdminListParams & { type?: QuestionType; lang?: Lang; status?: ContentStatus }) =>
   useQuery({ queryKey: qk.admin("questions", q), queryFn: () => api.admin.questions(q), placeholderData: keepPreviousData });
 export function useAdminUpdateQuestion() {
@@ -214,7 +214,14 @@ export function useAdminUpdateQuestion() {
 }
 export function useAdminGenerate() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: (b: GenerateQuestionsBody) => api.admin.generateQuestions(b), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "questions"] }) });
+  return useMutation({
+    mutationFn: (b: GenerateQuestionsBody) => api.admin.generateQuestions(b),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "questions"] });
+      qc.invalidateQueries({ queryKey: ["admin", "items"] });
+      qc.invalidateQueries({ queryKey: ["admin", "item"] });
+    },
+  });
 }
 export const useAdminExams = () => useQuery({ queryKey: qk.admin("exams"), queryFn: () => api.admin.exams() });
 export function useAdminCreateExam() {

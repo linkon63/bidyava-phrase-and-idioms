@@ -7,7 +7,7 @@ import type { ContentStatus, Difficulty, Lang } from "@phrase/shared/api";
 import { APage, BnText, Btn, LEVELS, LangTag, STATUSES, StatusTag, cap1 } from "@/components/admin";
 import { Icon } from "@/components/icon";
 import { Empty, ErrorState, Loading, useToast } from "@/components/kit";
-import { useAdminCategories, useAdminItems, useAdminSaveItem } from "@/lib/api/hooks";
+import { useAdminCategories, useAdminGenerate, useAdminItems, useAdminSaveItem } from "@/lib/api/hooks";
 import { itemToBody } from "./body";
 
 function Items() {
@@ -24,12 +24,23 @@ function Items() {
   const cats = useAdminCategories();
   const list = useAdminItems({ q: q || undefined, lang, difficulty, status, category, cursor: cursors[cursors.length - 1], limit: 20 });
   const save = useAdminSaveItem();
+  const gen = useAdminGenerate();
   const reset = () => { setCursors([undefined]); setSel(new Set()); };
   const rows = list.data?.items ?? [];
+  const missing = rows.filter((r) => r.questionCount === 0);
+
+  const generateFor = async (ids: string[]) => {
+    if (!ids.length) return;
+    const r = await gen.mutateAsync({ itemIds: ids, status: "PUBLISHED", skipExisting: true });
+    toast({ title: `${r.created} questions generated`, icon: "sparkles" });
+    setSel(new Set());
+  };
 
   const publish = async () => {
     const picked = rows.filter((r) => sel.has(r.id));
     await Promise.all(picked.map((r) => save.mutateAsync({ id: r.id, body: itemToBody(r, { status: "PUBLISHED" }) })));
+    const needQ = picked.filter((r) => r.questionCount === 0).map((r) => r.id);
+    if (needQ.length) await gen.mutateAsync({ itemIds: needQ, status: "PUBLISHED", skipExisting: true });
     toast({ title: `${picked.length} published`, icon: "check" });
     setSel(new Set());
   };
@@ -43,7 +54,7 @@ function Items() {
   );
 
   return (
-    <APage crumb="Content / Items" title="Items" actions={<><Link href="/admin/import" className="btn sec"><Icon name="upload" size={16} />Import CSV</Link><Link href="/admin/items/new" className="btn"><Icon name="plus" size={16} />New item</Link></>}>
+    <APage crumb="Content / Items" title="Items" actions={<><Link href="/admin/import" className="btn sec"><Icon name="upload" size={16} />Import Idioms</Link><Link href="/admin/items/new" className="btn"><Icon name="plus" size={16} />New item</Link></>}>
       <div className="row g10 wrap">
         <label className="ainput" style={{ width: 320, maxWidth: "100%" }}><Icon name="search" size={16} />
           <input value={q} onChange={(e) => { setQ(e.target.value); reset(); }} placeholder="Search text, meaning, example…" aria-label="Search items" /></label>
@@ -54,7 +65,17 @@ function Items() {
         {flt("Status", status, (v) => setStatus(v as ContentStatus), STATUSES)}
         {flt("Category", category, setCat, (cats.data?.items ?? []).map((c) => [c.slug, c.nameEn]))}
         <div className="grow" />
-        {sel.size > 0 && <><span className="cap">{sel.size} selected</span><Btn kind="sec sm" icon="check" disabled={save.isPending} onClick={publish}>Publish</Btn></>}
+        {sel.size > 0 ? (
+          <>
+            <span className="cap">{sel.size} selected</span>
+            <Btn kind="sec sm" icon="sparkles" disabled={gen.isPending} onClick={() => generateFor([...sel])}>{gen.isPending ? "Generating…" : "Generate questions"}</Btn>
+            <Btn kind="sec sm" icon="check" disabled={save.isPending || gen.isPending} onClick={publish}>Publish</Btn>
+          </>
+        ) : missing.length > 0 ? (
+          <Btn kind="sec sm" icon="sparkles" disabled={gen.isPending} onClick={() => generateFor(missing.map((r) => r.id))}>
+            {gen.isPending ? "Generating…" : `Generate missing (${missing.length})`}
+          </Btn>
+        ) : null}
       </div>
       <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
         {list.isError ? <ErrorState error={list.error} retry={() => list.refetch()} /> : !list.data ? <Loading /> : rows.length === 0 ? <Empty title="No items match" /> : (
